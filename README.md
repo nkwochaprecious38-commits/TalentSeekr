@@ -1,6 +1,6 @@
 # TalentSeekr — Discover Top Talent
 
-AI recruiting platform: plain-language candidate search, ranked results with reasons, shortlists/projects, multi-channel outreach sequences, always-on sourcing agents, credit/usage metering and plan billing. Built with **Next.js 15 · React 19 · TypeScript · Tailwind · Supabase**.
+AI recruiting platform: plain-language candidate search, ranked results with reasons, shortlists/projects, multi-channel outreach sequences, always-on sourcing agents, credit/usage metering and plan billing. Built with **Next.js 16 · React 19 · TypeScript · Tailwind · Supabase**.
 
 The public site follows the structure of the reference audit (home, search, outreach, agents, pricing + comparison table, customers + case studies, integrations, partners, careers, blog, demo, referral, legal) with original copy and the TalentSeekr brand.
 
