@@ -18,12 +18,12 @@ const Field = ({ id, label, ...p }: React.InputHTMLAttributes<HTMLInputElement> 
 function Inner({ mode }: { mode: "login" | "signup" | "forgot" | "reset" }) {
   const router = useRouter(); const params = useSearchParams(); const next = params.get("next") || "/app";
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [info, setInfo] = useState(""); const [show, setShow] = useState(false);
-  const sb = createClient();
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); setErr(""); setInfo(""); setBusy(true);
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     try {
+      const sb = createClient();
       if (mode === "login") {
         const { error } = await sb.auth.signInWithPassword({ email: f.email.trim(), password: f.password });
         if (error) throw error; router.push(next); router.refresh();
