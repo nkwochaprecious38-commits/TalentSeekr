@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   if (!safeEq(token, secret)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const payload = await req.json().catch(async () => Object.fromEntries(new URLSearchParams(await req.text())));
   const email = detectEmail(payload), plan = detectPlan(payload), paid = isPaid(payload);
-  const log = async (processed: boolean, note: string) => { await admin.from("payment_events").insert({ provider: "selar", email, plan, payload, processed, note }); };
+  const log = async (processed: boolean, note: string) => { await admin.from("ts_payment_events").insert({ provider: "selar", email, plan, payload, processed, note }); };
   if (!paid) { await log(false, "status not paid"); return NextResponse.json({ ok: true, ignored: "not paid" }); }
   if (!email || !plan) { await log(false, "could not identify email/plan — activate manually in /app/admin"); return NextResponse.json({ ok: true, queued: "manual review" }); }
   const r = await activatePlan(admin, email, plan, String(payload?.reference ?? payload?.order_id ?? payload?.id ?? ""));

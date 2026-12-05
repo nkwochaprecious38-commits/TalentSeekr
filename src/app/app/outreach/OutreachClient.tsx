@@ -16,17 +16,17 @@ export default function OutreachClient({ ready, seqs, projects, sends }: { ready
   }
   const edit = (i: number, p: Partial<Step>) => setSteps((s) => s.map((x, j) => j === i ? { ...x, ...p } : x));
   async function save() {
-    const { data: u } = await sb.auth.getUser(); const { error } = await sb.from("sequences").insert({ user_id: u.user!.id, name: name || "Untitled sequence", steps, project_id: project || null });
+    const { data: u } = await sb.auth.getUser(); const { error } = await sb.from("ts_sequences").insert({ user_id: u.user!.id, name: name || "Untitled sequence", steps, project_id: project || null });
     if (error) return setMsg(/does not exist|schema cache/i.test(error.message) ? "Run the Supabase migration to save sequences." : error.message); setMsg("Sequence saved."); setSteps([]); router.refresh();
   }
   async function queue(seqId: string, projectId: string | null) {
     if (!projectId) return setMsg("Attach this sequence to a project first (choose one when saving).");
-    const { data: pc } = await sb.from("project_candidates").select("candidate_id").eq("project_id", projectId); if (!pc?.length) return setMsg("That project has no shortlisted candidates yet.");
+    const { data: pc } = await sb.from("ts_project_candidates").select("candidate_id").eq("project_id", projectId); if (!pc?.length) return setMsg("That project has no shortlisted candidates yet.");
     const { data: u } = await sb.auth.getUser();
-    const { error } = await sb.from("sequence_sends").insert(pc.map((r) => ({ user_id: u.user!.id, sequence_id: seqId, candidate_id: r.candidate_id, step: 1, status: "queued" })));
-    if (error) return setMsg(error.message); await sb.from("sequences").update({ status: "active" }).eq("id", seqId); setMsg(`Queued ${pc.length} recipients. Connect a mailbox sender to deliver (see docs).`); router.refresh();
+    const { error } = await sb.from("ts_sequence_sends").insert(pc.map((r) => ({ user_id: u.user!.id, sequence_id: seqId, candidate_id: r.candidate_id, step: 1, status: "queued" })));
+    if (error) return setMsg(error.message); await sb.from("ts_sequences").update({ status: "active" }).eq("id", seqId); setMsg(`Queued ${pc.length} recipients. Connect a mailbox sender to deliver (see docs).`); router.refresh();
   }
-  async function del(id: string) { await sb.from("sequences").delete().eq("id", id); router.refresh(); }
+  async function del(id: string) { await sb.from("ts_sequences").delete().eq("id", id); router.refresh(); }
   const stat = (id: string) => { const s = sends.filter((x) => x.sequence_id === id); const n = (k: string) => s.filter((x) => x.status === k).length; return { total: s.length, sent: n("sent") + n("opened") + n("replied"), opened: n("opened") + n("replied"), replied: n("replied") }; };
 
   return (<div className="grid gap-6 lg:grid-cols-[1fr_1fr]">

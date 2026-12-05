@@ -13,7 +13,7 @@ npm run test:auth             # live sign-up / sign-in smoke test against your S
 ```
 
 ## Supabase setup (required once)
-Run `supabase/migrations/001_init.sql`, then `supabase/seed.sql` in the Supabase **SQL Editor**. This creates all tables, **Row Level Security**, the signup→profile trigger, the credit-metered `reveal_contact()` function, a private `uploads` storage bucket, and 96 *fictional* sample candidates. Until it's run, auth and search work but saving data is disabled and the app shows a setup banner.
+Run `supabase/migrations/001_ts_schema.sql`, then `supabase/seed.sql` in the Supabase **SQL Editor**. Every object is prefixed `ts_` / `ts-` so it can't collide with other apps sharing the project. This creates all tables, the table grants, **Row Level Security**, the signup→profile trigger, the credit-metered `ts_reveal_contact()` function, a private `ts-uploads` storage bucket, and 96 *fictional* sample candidates (seed). Until it's run, auth and search work but saving data is disabled and the app shows a setup banner.
 
 ## Environment variables (see `.env.example`)
 | Var | Purpose |

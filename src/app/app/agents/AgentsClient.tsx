@@ -10,12 +10,12 @@ export default function AgentsClient({ ready, agents }: { ready: boolean; agents
   const sb = createClient(); const router = useRouter(); const [f, setF] = useState({ name: "", brief: "", autonomy: "shortlist_checkpoint" }); const [busy, setBusy] = useState<string | null>(null); const [msg, setMsg] = useState("");
   async function create(e: React.FormEvent) {
     e.preventDefault(); setMsg(""); const { data: u } = await sb.auth.getUser();
-    const { error } = await sb.from("agents").insert({ user_id: u.user!.id, name: f.name, role_brief: f.brief, autonomy: f.autonomy });
+    const { error } = await sb.from("ts_agents").insert({ user_id: u.user!.id, name: f.name, role_brief: f.brief, autonomy: f.autonomy });
     if (error) return setMsg(/does not exist|schema cache/i.test(error.message) ? "Run the Supabase migration to create agents." : error.message); setF({ name: "", brief: "", autonomy: "shortlist_checkpoint" }); router.refresh();
   }
   async function run(id: string) { setBusy(id); setMsg(""); const r = await fetch("/api/agents/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ agentId: id }) }); const j = await r.json().catch(() => ({})); setBusy(null); setMsg(r.ok ? `Evaluated ${j.evaluated} profiles · ${j.matched} strong matches · ${j.added} new in your queue.` : j.error || "Run failed."); router.refresh(); }
-  async function toggle(a: A) { await sb.from("agents").update({ status: a.status === "active" ? "paused" : "active" }).eq("id", a.id); router.refresh(); }
-  async function del(id: string) { await sb.from("agents").delete().eq("id", id); router.refresh(); }
+  async function toggle(a: A) { await sb.from("ts_agents").update({ status: a.status === "active" ? "paused" : "active" }).eq("id", a.id); router.refresh(); }
+  async function del(id: string) { await sb.from("ts_agents").delete().eq("id", id); router.refresh(); }
   return (<div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
     <form onSubmit={create} className="card space-y-4 p-6 self-start"><h2 className="font-display text-[18px] font-semibold">New agent</h2>
       <div><label className="label">Agent name</label><input required className="input" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Backend engineer agent" /></div>

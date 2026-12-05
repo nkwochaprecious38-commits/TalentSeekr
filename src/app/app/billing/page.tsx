@@ -6,7 +6,7 @@ import { PageHead, Meter, SetupBanner } from "@/components/app/Bits";
 export const metadata: Metadata = { title: "Billing" };
 export default async function Page() {
   const c = await getCtx();
-  const { data: sub } = c.ready ? await c.sb.from("subscriptions").select("plan, status, current_period_end, created_at").eq("status", "active").order("created_at", { ascending: false }).limit(1).maybeSingle() : { data: null };
+  const { data: sub } = c.ready ? await c.sb.from("ts_subscriptions").select("plan, status, current_period_end, created_at").eq("status", "active").order("created_at", { ascending: false }).limit(1).maybeSingle() : { data: null };
   return (<>{!c.ready && <SetupBanner />}<PageHead title="Billing" sub="Your plan, usage and upgrade options." />
     <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
       <div className="card space-y-5 self-start p-6"><div className="flex items-center justify-between"><h2 className="font-display text-[18px] font-semibold">Current plan</h2><span className="rounded-full bg-brand-100 px-3 py-1 text-[12px] font-semibold uppercase text-brand-700">{c.info.name}</span></div>

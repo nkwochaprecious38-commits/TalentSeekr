@@ -28,20 +28,20 @@ export default function SearchClient({ ready }: { ready: boolean }) {
   async function ensureProject() {
     if (projectId) return projectId;
     const { data: u } = await sb.auth.getUser();
-    const { data: p, error } = await sb.from("projects").insert({ user_id: u.user!.id, name: q.slice(0, 60) || "Untitled project", query: q, filters: data?.filters }).select("id").single();
+    const { data: p, error } = await sb.from("ts_projects").insert({ user_id: u.user!.id, name: q.slice(0, 60) || "Untitled project", query: q, filters: data?.filters }).select("id").single();
     if (error) throw error; setProjectId(p.id); return p.id as string;
   }
   async function shortlist(c: Scored) {
     setMsg("");
     try {
       const pid = await ensureProject(); const { data: u } = await sb.auth.getUser();
-      const { error } = await sb.from("project_candidates").upsert({ user_id: u.user!.id, project_id: pid, candidate_id: c.id, score: c.score, notes: c.reasons.join(" · "), status: "shortlisted" }, { onConflict: "project_id,candidate_id" });
+      const { error } = await sb.from("ts_project_candidates").upsert({ user_id: u.user!.id, project_id: pid, candidate_id: c.id, score: c.score, notes: c.reasons.join(" · "), status: "shortlisted" }, { onConflict: "project_id,candidate_id" });
       if (error) throw error; setSaved((s) => ({ ...s, [c.id]: true }));
     } catch (e: any) { setMsg(/does not exist|schema cache/i.test(e?.message || "") ? "Run the Supabase migration to save shortlists." : e?.message || "Could not save."); }
   }
   async function reveal(c: Scored) {
-    setMsg(""); const { data: rows, error } = await sb.rpc("reveal_contact", { p_candidate: c.id });
-    if (error) { setMsg(/credit_limit/.test(error.message) ? "You’re out of contact credits for this plan. Upgrade on the Billing page." : /does not exist|schema cache|Could not find/i.test(error.message) ? "Contact reveal needs the database migration (supabase/migrations/001_init.sql)." : error.message); return; }
+    setMsg(""); const { data: rows, error } = await sb.rpc("ts_reveal_contact", { p_candidate: c.id });
+    if (error) { setMsg(/credit_limit/.test(error.message) ? "You’re out of contact credits for this plan. Upgrade on the Billing page." : /does not exist|schema cache|Could not find/i.test(error.message) ? "Contact reveal needs the database migration (supabase/migrations/001_ts_schema.sql)." : error.message); return; }
     const row = Array.isArray(rows) ? rows[0] : rows; setContacts((m) => ({ ...m, [c.id]: { email: row.email, phone: row.phone } }));
   }
 

@@ -36,6 +36,6 @@ export async function POST(req: Request) {
       if (r.ok) { const j = await r.json(); const parsed = Steps.safeParse(JSON.parse(j.candidates[0].content.parts[0].text)); if (parsed.success) { steps = parsed.data as any; generatedBy = "gemini"; } }
     } catch {}
   }
-  await sb.from("usage_events").insert({ user_id: user.id, kind: "compose", amount: 1 });
+  await sb.from("ts_usage_events").insert({ user_id: user.id, kind: "compose", amount: 1 });
   return NextResponse.json({ steps, generatedBy });
 }

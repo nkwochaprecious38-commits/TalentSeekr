@@ -20,13 +20,13 @@ export function isPaid(p: any): boolean {
   return ["success", "successful", "paid", "completed", "complete", "approved"].includes(s);
 }
 export async function activatePlan(admin: SupabaseClient, email: string, plan: Exclude<PlanId, "free">, ref?: string) {
-  const { data: prof } = await admin.from("profiles").select("id").ilike("email", email).maybeSingle();
+  const { data: prof } = await admin.from("ts_profiles").select("id").ilike("email", email).maybeSingle();
   if (!prof) return { ok: false as const, reason: "no_account" };
   const end = new Date(); end.setUTCDate(end.getUTCDate() + 31);
-  await admin.from("subscriptions").update({ status: "canceled" }).eq("user_id", prof.id).eq("status", "active");
-  const ins = await admin.from("subscriptions").insert({ user_id: prof.id, plan, status: "active", provider: "selar", provider_ref: ref ?? null, current_period_end: end.toISOString() });
+  await admin.from("ts_subscriptions").update({ status: "canceled" }).eq("user_id", prof.id).eq("status", "active");
+  const ins = await admin.from("ts_subscriptions").insert({ user_id: prof.id, plan, status: "active", provider: "selar", provider_ref: ref ?? null, current_period_end: end.toISOString() });
   if (ins.error) return { ok: false as const, reason: ins.error.message };
-  await admin.from("profiles").update({ plan }).eq("id", prof.id);
-  await admin.from("notifications").insert({ user_id: prof.id, title: `Your ${plan[0].toUpperCase() + plan.slice(1)} plan is active`, body: "Thanks for subscribing — your new limits are live." });
+  await admin.from("ts_profiles").update({ plan }).eq("id", prof.id);
+  await admin.from("ts_notifications").insert({ user_id: prof.id, title: `Your ${plan[0].toUpperCase() + plan.slice(1)} plan is active`, body: "Thanks for subscribing — your new limits are live." });
   return { ok: true as const, userId: prof.id };
 }

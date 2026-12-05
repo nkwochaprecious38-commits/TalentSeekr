@@ -7,9 +7,9 @@ import { Avatar } from "@/components/marketing/Mocks";
 const STATUSES = ["shortlisted", "agent_review", "contacted", "replied", "rejected"];
 export default function ProjectClient({ project, rows, canExport }: { project: { id: string; name: string; query: string }; rows: any[]; canExport: boolean }) {
   const sb = createClient(); const router = useRouter(); const [list, setList] = useState(rows); const [msg, setMsg] = useState("");
-  async function setStatus(id: string, status: string) { const { error } = await sb.from("project_candidates").update({ status }).eq("id", id); if (error) return setMsg(error.message); setList((l) => l.map((r) => r.id === id ? { ...r, status } : r)); }
-  async function remove(id: string) { const { error } = await sb.from("project_candidates").delete().eq("id", id); if (error) return setMsg(error.message); setList((l) => l.filter((r) => r.id !== id)); }
-  async function del() { if (!confirm("Delete this project and its shortlist?")) return; const { error } = await sb.from("projects").delete().eq("id", project.id); if (error) return setMsg(error.message); router.push("/app/projects"); router.refresh(); }
+  async function setStatus(id: string, status: string) { const { error } = await sb.from("ts_project_candidates").update({ status }).eq("id", id); if (error) return setMsg(error.message); setList((l) => l.map((r) => r.id === id ? { ...r, status } : r)); }
+  async function remove(id: string) { const { error } = await sb.from("ts_project_candidates").delete().eq("id", id); if (error) return setMsg(error.message); setList((l) => l.filter((r) => r.id !== id)); }
+  async function del() { if (!confirm("Delete this project and its shortlist?")) return; const { error } = await sb.from("ts_projects").delete().eq("id", project.id); if (error) return setMsg(error.message); router.push("/app/projects"); router.refresh(); }
   async function exportCsv() {
     setMsg(""); const r = await fetch("/api/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ projectId: project.id }) });
     if (!r.ok) { const j = await r.json().catch(() => ({})); return setMsg(j.error || "Export failed."); }

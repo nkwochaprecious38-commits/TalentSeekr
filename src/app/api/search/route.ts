@@ -28,12 +28,12 @@ export async function POST(req: Request) {
 
   // 2. load candidates (database first, bundled sample as fallback)
   let all: Candidate[] = []; let dataSource: "database" | "sample" = "database";
-  const { data, error } = await sb.from("candidates").select("id, full_name, title, headline, company, city, country, location, seniority, years_experience, skills, industries, education, summary, linkedin_url, signals, source").limit(2000);
+  const { data, error } = await sb.from("ts_candidates").select("id, full_name, title, headline, company, city, country, location, seniority, years_experience, skills, industries, education, summary, linkedin_url, signals, source").limit(2000);
   if (error || !data?.length) { all = seedCandidates(); dataSource = "sample"; } else all = data as unknown as Candidate[];
 
   // 3. deterministic ranking
   const out = runSearch(all, filters);
-  if (usage.ready) await sb.from("usage_events").insert({ user_id: user.id, kind: "search", amount: 1, meta: { q: parsed.data.query } });
+  if (usage.ready) await sb.from("ts_usage_events").insert({ user_id: user.id, kind: "search", amount: 1, meta: { q: parsed.data.query } });
   const body: SearchResponse = { filters, parsedBy, dataSource, ...out };
   return NextResponse.json(body);
 }

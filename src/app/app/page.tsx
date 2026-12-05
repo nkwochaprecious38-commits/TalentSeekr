@@ -7,10 +7,10 @@ export default async function Dashboard() {
   const c = await getCtx();
   const name = (c.user.user_metadata?.full_name as string | undefined)?.split(" ")[0] || "there";
   const [projects, notes, agents, seqs] = c.ready ? await Promise.all([
-    c.sb.from("projects").select("id, name, created_at").order("created_at", { ascending: false }).limit(5),
-    c.sb.from("notifications").select("id, title, body, read, created_at").order("created_at", { ascending: false }).limit(5),
-    c.sb.from("agents").select("id", { count: "exact", head: true }),
-    c.sb.from("sequences").select("id", { count: "exact", head: true }),
+    c.sb.from("ts_projects").select("id, name, created_at").order("created_at", { ascending: false }).limit(5),
+    c.sb.from("ts_notifications").select("id, title, body, read, created_at").order("created_at", { ascending: false }).limit(5),
+    c.sb.from("ts_agents").select("id", { count: "exact", head: true }),
+    c.sb.from("ts_sequences").select("id", { count: "exact", head: true }),
   ]) : [null, null, null, null];
   const stats: [string, number | string, any][] = [["Searches this month", c.month.search ?? 0, Search], ["Projects", projects?.data?.length ?? 0, FolderKanban], ["Agents", agents?.count ?? 0, Bot], ["Sequences", seqs?.count ?? 0, Send]];
   return (<>
